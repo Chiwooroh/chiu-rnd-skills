@@ -1,0 +1,16 @@
+KOTI R&D 연구 파이프라인 스킬 묶음
+==================================
+
+이 저장소의 스킬 대부분은 KOTI 연구팀(저자)의 저작물입니다.
+
+서드파티 구성요소
+-----------------
+skill-creator/
+    © Anthropic, PBC. Apache License, Version 2.0.
+    원문 라이선스: skill-creator/LICENSE.txt
+    Apache 2.0 조건(라이선스/저작권 고지 유지)에 따라 재배포합니다.
+
+제외된 자산
+-----------
+Anthropic 독점 라이선스(파생물·재배포 금지)의 문서 스킬은 본 저장소에서
+의도적으로 제외했습니다: document-skills/{docx, pdf, pptx, xlsx, doc-coauthoring}.
