@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KOTI R&D — Agent Pipeline</title>
+  <meta name="description" content="KOTI Research Team multi-agent orchestration pipeline. 53 skills, 14 agents, 8 phases." />
+  <style>
+/* =========================================================
+   KOTI R&D Pipeline — academic style (inspired by al-folio)
+   ========================================================= */
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue",
+               Helvetica, Arial, "Apple SD Gothic Neo", "Noto Sans KR",
+               "Malgun Gothic", sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #222;
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+
+a { color: #004EA2; text-decoration: none; }
+a:hover { text-decoration: underline; color: #003478; }
+
+h1, h2, h3, h4 { font-weight: 600; line-height: 1.25; color: #111; margin: 0 0 .5em; }
+h1 { font-size: 1.7rem; font-weight: 700; }
+h2 {
+  font-size: 1.15rem;
+  margin: 2.2em 0 .8em;
+  padding-bottom: .25em;
+  border-bottom: 2px solid #004EA2;
+  letter-spacing: .01em;
+}
+h3 { font-size: 1rem; margin: 1.4em 0 .4em; color: #004EA2; }
+p { margin: 0 0 .9em; }
+
+.container { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- Top nav ---------- */
+.topnav { padding: 18px 0 0; font-size: .95rem; }
+.topnav .nav-inner {
+  display: flex; flex-wrap: wrap; gap: 4px 18px;
+  align-items: baseline; justify-content: flex-end;
+}
+.topnav a { color: #444; padding: 2px 0; }
+.topnav a:hover { color: #004EA2; text-decoration: underline; }
+.topnav a.active { color: #111; font-weight: 600; }
+
+.nav-controls { display: inline-flex; gap: 8px; margin-left: 14px; align-items: center; }
+.nav-btn {
+  background: transparent; border: 1px solid #d4dbe6; color: #555;
+  font: inherit; font-size: .85rem; padding: 4px 10px; border-radius: 999px;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s; line-height: 1.3;
+}
+.nav-btn:hover { background: #f4f8fc; color: #004EA2; border-color: #004EA2; }
+.nav-btn .icon { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; fill: currentColor; }
+.nav-btn .icon-sun { display: none; }
+html.dark .nav-btn .icon-sun { display: inline-block; }
+html.dark .nav-btn .icon-moon { display: none; }
+
+/* ---------- Hero header ---------- */
+.hero-header { margin: 32px 0 8px; }
+.hero-header h1 { font-size: 1.8rem; margin-bottom: .2em; }
+.hero-header .subtitle { color: #555; font-size: 1rem; margin: 0 0 .5em; }
+.hero-header .subtitle a { color: #004EA2; }
+
+/* ---------- Stats row ---------- */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 20px 0 8px;
+}
+.stat-box {
+  border: 1px solid #ececec;
+  border-left: 3px solid #004EA2;
+  padding: 12px 16px;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+}
+.stat-value { font-size: 1.8rem; font-weight: 700; color: #004EA2; line-height: 1.1; }
+.stat-label { font-size: .78rem; color: #777; margin-top: 2px; }
+
+/* ---------- Legend ---------- */
+.legend {
+  display: flex; flex-wrap: wrap; gap: 16px;
+  margin: 18px 0 10px; font-size: .85rem; color: #666;
+}
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-swatch {
+  width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0;
+}
+
+/* ---------- Professor banner ---------- */
+.professor-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 18px; margin: 18px 0 24px;
+  border: 1px solid #ececec; border-left: 4px solid #004EA2;
+  border-radius: 0 6px 6px 0; background: #f5f9fd;
+  font-size: .92rem; color: #444;
+}
+.professor-banner strong { color: #004EA2; }
+
+/* ---------- Phase ---------- */
+.phase { margin: 10px 0 20px; }
+.phase-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.phase-num {
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: #fff; background: #004EA2;
+  padding: 2px 10px; border-radius: 999px; flex-shrink: 0;
+}
+.phase-title { font-size: 1.05rem; font-weight: 700; color: #111; }
+.phase-badge {
+  font-size: .68rem; font-weight: 600; letter-spacing: .06em;
+  padding: 2px 8px; border-radius: 3px; flex-shrink: 0; text-transform: uppercase;
+}
+.badge-parallel { background: #eef3fa; color: #004EA2; }
+.badge-seq { background: #f0f0f0; color: #777; }
+
+/* ---------- Agent cards ---------- */
+.agents-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.agent-card {
+  border: 1px solid #ececec;
+  border-left: 3px solid #d4dbe6;
+  padding: 14px 18px;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.agent-card:hover { border-left-color: #004EA2; background: #f9fbfe; }
+.agent-card.new { border-left-color: #0d9488; }
+.agent-card.new:hover { border-left-color: #0f766e; background: #f0faf8; }
+.agent-card.ponytail-card { border-left-color: #6b46c1; }
+.agent-card.ponytail-card:hover { border-left-color: #553c9a; background: #f5f1fb; }
+
+.agent-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.agent-name { font-size: .98rem; font-weight: 700; color: #111; }
+.agent-tag {
+  font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+}
+.tag-new { background: #ecfdf6; color: #0d9488; }
+.tag-existing { background: #f0f0f0; color: #999; }
+.tag-ponytail { background: #f5f1fb; color: #6b46c1; }
+
+.agent-desc { font-size: .88rem; color: #555; line-height: 1.5; margin-bottom: 4px; }
+.expand-hint { font-size: .75rem; color: #aaa; }
+
+/* Sub-skills (collapsible) */
+.sub-skills {
+  display: none; margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}
+.agent-card.expanded .sub-skills { display: block; }
+.agent-card.expanded .expand-hint { display: none; }
+.sub-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: .82rem; }
+.sub-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.sub-name { color: #444; }
+.sub-label { margin-left: auto; font-size: .7rem; color: #999; letter-spacing: .05em; text-transform: uppercase; flex-shrink: 0; }
+
+/* ---------- Checkpoint ---------- */
+.checkpoint {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0; font-size: .8rem; color: #c25b00;
+}
+.checkpoint-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  border: 1.5px solid #c25b00; background: #fff4e8; flex-shrink: 0;
+}
+
+/* ---------- Flow arrow ---------- */
+.flow-arrow {
+  display: flex; justify-content: center; padding: 4px 0;
+  color: #d4dbe6; font-size: 1.2rem;
+}
+
+/* ---------- Utility section ---------- */
+.utility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+
+/* ---------- Quick start ---------- */
+.qs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px; margin-top: 10px;
+}
+.qs-card {
+  border: 1px solid #ececec; border-radius: 4px;
+  padding: 12px 16px; background: #fff;
+}
+.qs-scenario { font-size: .9rem; font-weight: 600; color: #111; }
+.qs-agents { font-size: .78rem; color: #004EA2; margin-top: 4px; }
+
+/* ---------- Footer ---------- */
+.site-footer {
+  margin-top: 50px; padding: 18px 0; border-top: 1px solid #e5e5e5;
+  font-size: .85rem; color: #888; text-align: center;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .agents-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ========== Dark mode ========== */
+html.dark body { background: #0d1117; color: #c9d1d9; }
+html.dark h1, html.dark h2, html.dark h3, html.dark h4 { color: #e6edf3; }
+html.dark h2 { border-bottom-color: #58a6ff; }
+html.dark h3 { color: #58a6ff; }
+html.dark a, html.dark a:visited { color: #58a6ff; }
+html.dark a:hover { color: #79b8ff; }
+
+html.dark .topnav a { color: #c9d1d9; }
+html.dark .topnav a:hover { color: #58a6ff; }
+html.dark .nav-btn { border-color: #30363d; color: #c9d1d9; }
+html.dark .nav-btn:hover { background: #161b22; color: #58a6ff; border-color: #58a6ff; }
+
+html.dark .hero-header .subtitle { color: #8b949e; }
+html.dark .stat-box { background: #161b22; border-color: #30363d; border-left-color: #58a6ff; }
+html.dark .stat-value { color: #58a6ff; }
+html.dark .stat-label { color: #8b949e; }
+html.dark .legend { color: #8b949e; }
+
+html.dark .professor-banner { background: #0c1929; border-color: #30363d; border-left-color: #58a6ff; color: #c9d1d9; }
+html.dark .professor-banner strong { color: #58a6ff; }
+
+html.dark .phase-num { background: #58a6ff; color: #0d1117; }
+html.dark .phase-title { color: #e6edf3; }
+html.dark .badge-parallel { background: #14263d; color: #58a6ff; }
+html.dark .badge-seq { background: #21262d; color: #8b949e; }
+
+html.dark .agent-card { background: #161b22; border-color: #30363d; border-left-color: #30363d; }
+html.dark .agent-card:hover { border-left-color: #58a6ff; background: #1a232e; }
+html.dark .agent-card.new { border-left-color: #5eead4; }
+html.dark .agent-card.new:hover { border-left-color: #99f6e4; background: #103530; }
+html.dark .agent-card.ponytail-card { border-left-color: #a78bfa; }
+html.dark .agent-card.ponytail-card:hover { border-left-color: #c4b5fd; background: #1f1838; }
+html.dark .agent-name { color: #e6edf3; }
+html.dark .agent-desc { color: #8b949e; }
+html.dark .expand-hint { color: #6e7681; }
+html.dark .tag-new { background: #103530; color: #5eead4; }
+html.dark .tag-existing { background: #21262d; color: #6e7681; }
+html.dark .tag-ponytail { background: #1f1838; color: #a78bfa; }
+html.dark .sub-skills { border-top-color: #21262d; }
+html.dark .sub-name { color: #c9d1d9; }
+html.dark .sub-label { color: #6e7681; }
+
+html.dark .checkpoint { color: #f4a261; }
+html.dark .checkpoint-dot { border-color: #f4a261; background: #2a1a0e; }
+html.dark .flow-arrow { color: #30363d; }
+
+html.dark .qs-card { background: #161b22; border-color: #30363d; }
+html.dark .qs-scenario { color: #e6edf3; }
+html.dark .qs-agents { color: #58a6ff; }
+
+html.dark .site-footer { color: #6e7681; border-top-color: #30363d; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Nav -->
+  <nav class="topnav">
+    <div class="nav-inner">
+      <a href="#" class="active">Pipeline</a>
+      <a href="README.md">README</a>
+      <span class="nav-controls">
+        <button id="theme-toggle" class="nav-btn" type="button" aria-label="Toggle dark mode">
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+      </span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero-header">
+    <h1>KOTI R&D Agent Pipeline</h1>
+    <p class="subtitle">
+      Multi-agent orchestration for the
+      <a href="https://github.com/Chiwooroh/koti-rnd-skills" target="_blank" rel="noopener">KOTI Research Team</a>.
+      End-to-end from trend scanning to journal submission.
+    </p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-value">14</div><div class="stat-label">L1 Agents</div></div>
+    <div class="stat-box"><div class="stat-value">7</div><div class="stat-label">Sub-Orchestrators</div></div>
+    <div class="stat-box"><div class="stat-value">53</div><div class="stat-label">Total Skills</div></div>
+    <div class="stat-box"><div class="stat-value">7</div><div class="stat-label">Parallel Zones</div></div>
+    <div class="stat-box"><div class="stat-value">11</div><div class="stat-label">Checkpoints</div></div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:#ecfdf6;border:1px solid #0d9488"></div> New agent</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#f0f0f0;border:1px solid #ccc"></div> Existing agent</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#f5f1fb;border:1px solid #6b46c1"></div> Ponytail (MIT)</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:#fff4e8;border:1px solid #c25b00;border-radius:50%"></div> Human checkpoint</div>
+  </div>
+
+  <main>
+
+  <!-- Professor -->
+  <div class="professor-banner">
+    <strong>PROFESSOR</strong> &mdash; Supervisor agent available at every phase for planning, review, verification, and delegation.
+  </div>
+
+  <!-- ═══ PHASE 1 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 1</span>
+      <span class="phase-title">Pre-Research</span>
+      <span class="phase-badge badge-parallel">Parallel</span>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">trend-scanner</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Research trend &middot; policy scanning &middot; technology scouting &middot; gap identification</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Trend Brief (2-page summary)</span><span class="sub-label">output</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Research Landscape Map</span><span class="sub-label">output</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">OpenAlex / Semantic Scholar / TRB / TRID</span><span class="sub-label">sources</span></div>
+        </div>
+      </div>
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">grant-writer</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Research proposal &middot; budget &middot; Gantt chart &middot; post-award reports (MOLIT, NRF, KOTI)</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">proposal.md / budget.md / gantt.md</span><span class="sub-label">output</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">MOLIT R&D / NRF / KOTI internal</span><span class="sub-label">funders</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Confirm research direction &amp; topic</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 2 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 2</span>
+      <span class="phase-title">Research Design</span>
+      <span class="phase-badge badge-seq">Sequential</span>
+    </div>
+    <div class="agents-grid" style="grid-template-columns:1fr">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">research-designer</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">Hypothesis formulation &middot; literature search &middot; EDA orchestration</div>
+        <div class="expand-hint">&#9662; sub-orchestrators</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">hypothesis-plan</span><span class="sub-label">L2</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">eda (orchestrator)</span><span class="sub-label">L2</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#ccc"></div><span class="sub-name">&ensp;eda-distribution &middot; eda-correlation &middot; eda-survival</span><span class="sub-label">L3 parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#ccc"></div><span class="sub-name">&ensp;eda-report</span><span class="sub-label">L3 synthesis</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">hypothesis-validation</span><span class="sub-label">L2</span></div>
+        </div>
+      </div>
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">experiment-tracker</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Experiment design &middot; registry &middot; power analysis &middot; execution tracking (RCT, DiD, before-after, simulation)</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">experiment_registry.md &middot; experiment_EXP-NNN.md</span><span class="sub-label">output</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Confirm hypotheses &amp; experimental plan</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 3 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 3</span>
+      <span class="phase-title">Analysis</span>
+      <span class="phase-badge badge-parallel">Parallel</span>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">data-analyst</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">EDA + statistical hypothesis testing &middot; analysis orchestration</div>
+        <div class="expand-hint">&#9662; sub-orchestrators</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">analysis-plan</span><span class="sub-label">L2</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">analysis-execution</span><span class="sub-label">L2 N-parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#ccc"></div><span class="sub-name">&ensp;analysis-hypothesis</span><span class="sub-label">L3 per-H</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">figure-table (orchestrator)</span><span class="sub-label">L2</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#ccc"></div><span class="sub-name">&ensp;design-figures &middot; design-tables</span><span class="sub-label">L3 parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#ccc"></div><span class="sub-name">&ensp;design-captions</span><span class="sub-label">L3 seq</span></div>
+        </div>
+      </div>
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">spatial-analyst</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Spatial statistics &middot; GWR &middot; network analysis &middot; accessibility &middot; OD flow &middot; Moran's I</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Spatial pattern detection (Getis-Ord, LISA)</span><span class="sub-label">capability</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Spatial regression (GWR, Spatial Durbin)</span><span class="sub-label">capability</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Network &amp; accessibility (2SFCA, SPF)</span><span class="sub-label">capability</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Review results &amp; decide additional analyses</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 4 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 4</span>
+      <span class="phase-title">Visualization</span>
+      <span class="phase-badge badge-parallel">Parallel</span>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">visual-designer</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">Publication figures &middot; tables &middot; captions</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">design-figures &middot; design-tables</span><span class="sub-label">L3 parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">design-captions</span><span class="sub-label">L3 seq</span></div>
+        </div>
+      </div>
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">gis-mapper</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Map production &middot; spatial visualization &middot; Korean CRS &middot; AADT / crash density / OD flow maps</div>
+        <div class="expand-hint">&#9662; details</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Traffic volume / crash density / accessibility map</span><span class="sub-label">type</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">Before-after &middot; OD flow map</span><span class="sub-label">type</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Approve figures, tables &amp; maps</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 5 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 5</span>
+      <span class="phase-title">Writing</span>
+      <span class="phase-badge badge-seq">Sequential</span>
+    </div>
+    <div class="agents-grid" style="grid-template-columns:1fr">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">manuscript-writer</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">All manuscript sections in order &mdash; each section uses preceding context</div>
+        <div class="expand-hint">&#9662; sections</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-intro</span><span class="sub-label">1st</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-methods</span><span class="sub-label">2nd</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-results</span><span class="sub-label">3rd</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-discussion</span><span class="sub-label">4th</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-conclusion</span><span class="sub-label">5th</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">write-abstract</span><span class="sub-label">last</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Review each section before next</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 6 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 6</span>
+      <span class="phase-title">Review</span>
+      <span class="phase-badge badge-parallel">Parallel</span>
+    </div>
+    <div class="agents-grid">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">peer-reviewer</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">Domain &middot; statistics &middot; novelty review + synthesis report</div>
+        <div class="expand-hint">&#9662; reviewers</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">review-domain &middot; review-stats &middot; review-novelty</span><span class="sub-label">L3 parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">review-report</span><span class="sub-label">synthesis</span></div>
+        </div>
+      </div>
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">code-reviewer</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">Analysis code quality &middot; reproducibility &middot; over-engineering &middot; ponytail ladder</div>
+        <div class="expand-hint">&#9662; tags</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">delete / stdlib / builtin / yagni / shrink</span><span class="sub-label">code tag</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">repro (reproducibility) / data (integrity)</span><span class="sub-label">research tag</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Prioritize revisions from review</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 7 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 7</span>
+      <span class="phase-title">Publication</span>
+      <span class="phase-badge badge-seq">Sequential</span>
+    </div>
+    <div class="agents-grid" style="grid-template-columns:1fr">
+      <div class="agent-card" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">publisher</span><span class="agent-tag tag-existing">L1</span></div>
+        <div class="agent-desc">References &middot; journal selection &middot; formatting &middot; submission</div>
+        <div class="expand-hint">&#9662; sub-skills</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">paper-search &middot; citation-manage &middot; openalex-zotero</span><span class="sub-label">references</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">references-intro &middot; methods &middot; discussion</span><span class="sub-label">parallel</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#004EA2"></div><span class="sub-name">select-journal &rarr; formatting-guideline &rarr; formatting-check</span><span class="sub-label">submission</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="checkpoint"><div class="checkpoint-dot"></div> Final sign-off before submission</div>
+  <div class="flow-arrow">&#9660;</div>
+
+  <!-- ═══ PHASE 8 ═══ -->
+  <section class="phase">
+    <div class="phase-header">
+      <span class="phase-num">Phase 8</span>
+      <span class="phase-title">Output</span>
+      <span class="phase-badge badge-seq">Sequential</span>
+    </div>
+    <div class="agents-grid" style="grid-template-columns:1fr">
+      <div class="agent-card new" onclick="this.classList.toggle('expanded')">
+        <div class="agent-top"><span class="agent-name">doc-generator</span><span class="agent-tag tag-new">New</span></div>
+        <div class="agent-desc">PDF &middot; PPTX &middot; DOCX &middot; XLSX programmatic generation &middot; KOTI templates &middot; Korean font support</div>
+        <div class="expand-hint">&#9662; formats</div>
+        <div class="sub-skills">
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">PDF (reportlab, weasyprint)</span><span class="sub-label">format</span></div>
+          <div class="sub-row"><div class="sub-dot" style="background:#0d9488"></div><span class="sub-name">PPTX (python-pptx) &middot; DOCX (python-docx) &middot; XLSX (openpyxl)</span><span class="sub-label">format</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ UTILITY SKILLS ═══ -->
+  <h2>Utility skills</h2>
+  <p style="color:#666;font-size:.92rem;margin-top:-8px">Available to all agents at every phase.</p>
+  <div class="utility-grid">
+    <div class="agent-card ponytail-card">
+      <div class="agent-top"><span class="agent-name">ponytail</span><span class="agent-tag tag-ponytail">MIT</span></div>
+      <div class="agent-desc">YAGNI, stdlib first, minimal code principle. Active every response.</div>
+    </div>
+    <div class="agent-card ponytail-card">
+      <div class="agent-top"><span class="agent-name">ponytail-review</span><span class="agent-tag tag-ponytail">MIT</span></div>
+      <div class="agent-desc">Diff-level over-engineering review. One line per finding.</div>
+    </div>
+    <div class="agent-card ponytail-card">
+      <div class="agent-top"><span class="agent-name">ponytail-audit</span><span class="agent-tag tag-ponytail">MIT</span></div>
+      <div class="agent-desc">Repo-wide over-engineering audit. Ranked by cut size.</div>
+    </div>
+    <div class="agent-card ponytail-card">
+      <div class="agent-top"><span class="agent-name">ponytail-debt</span><span class="agent-tag tag-ponytail">MIT</span></div>
+      <div class="agent-desc">Track deferred simplifications. ponytail: comment ledger.</div>
+    </div>
+    <div class="agent-card">
+      <div class="agent-top"><span class="agent-name">skill-creator</span><span class="agent-tag tag-existing">util</span></div>
+      <div class="agent-desc">Create new skills with eval, benchmark, and packaging.</div>
+    </div>
+  </div>
+
+  <!-- ═══ QUICK START ═══ -->
+  <h2>Quick start subsets</h2>
+  <div class="qs-grid">
+    <div class="qs-card"><div class="qs-scenario">New research direction</div><div class="qs-agents">trend-scanner &rarr; research-designer</div></div>
+    <div class="qs-card"><div class="qs-scenario">Grant proposal</div><div class="qs-agents">trend-scanner &rarr; grant-writer</div></div>
+    <div class="qs-card"><div class="qs-scenario">Data analysis only</div><div class="qs-agents">data-analyst + spatial-analyst &rarr; visual-designer + gis-mapper</div></div>
+    <div class="qs-card"><div class="qs-scenario">Paper writing</div><div class="qs-agents">manuscript-writer &rarr; peer-reviewer &rarr; publisher</div></div>
+    <div class="qs-card"><div class="qs-scenario">Code quality check</div><div class="qs-agents">code-reviewer + ponytail-audit</div></div>
+    <div class="qs-card"><div class="qs-scenario">Report generation</div><div class="qs-agents">doc-generator</div></div>
+  </div>
+
+  </main>
+
+  <footer class="site-footer">
+    &copy; 2025 KOTI R&D Research Team &middot; 53 skills &middot; 14 agents &middot; 8 phases
+  </footer>
+
+</div>
+
+<script>
+// Dark mode toggle
+const toggle = document.getElementById('theme-toggle');
+const html = document.documentElement;
+if (localStorage.getItem('theme') === 'dark') html.classList.add('dark');
+toggle.addEventListener('click', () => {
+  html.classList.toggle('dark');
+  localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+});
+</script>
+
+</body>
+</html>
